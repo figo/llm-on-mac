@@ -7,15 +7,14 @@
 <style>
   :root {
     --bg: #0b0e14;
-    --bg-soft: #121826;
     --card: #161d2e;
     --card-hover: #1c2438;
-    --accent: #76b900;   /* NVIDIA green */
+    --accent: #76b900;
     --accent2: #58a6ff;
-    --accent3: #c792ea;
     --text: #e6edf3;
     --muted: #8b98a9;
     --border: #263042;
+    --gold: #ffd166;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -24,55 +23,102 @@
     background: var(--bg);
     color: var(--text);
     line-height: 1.6;
+    padding-top: 56px;
   }
   a { color: var(--accent2); text-decoration: none; }
   a:hover { text-decoration: underline; }
+  button { font-family: inherit; }
+
+  /* ---------- HUD ---------- */
+  .hud {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    display: flex; align-items: center; gap: 14px;
+    padding: 8px 16px;
+    background: rgba(11,14,20,.85);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .hud .logo { font-weight: 700; font-size: .95rem; white-space: nowrap; }
+  .hud .logo .green { color: var(--accent); }
+  .hud .grow { flex: 1; }
+  .xp-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; max-width: 340px; }
+  .xp-bar {
+    flex: 1; height: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .xp-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent), #a3e635);
+    border-radius: 999px;
+    transition: width .5s ease;
+  }
+  .lvl-chip {
+    background: rgba(118,185,0,.15);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: .75rem; font-weight: 700;
+    border-radius: 999px;
+    padding: 2px 10px;
+    white-space: nowrap;
+  }
+  .xp-num { font-size: .72rem; color: var(--muted); white-space: nowrap; }
+  .trophy-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text);
+    padding: 4px 12px;
+    font-size: .85rem;
+    cursor: pointer;
+    transition: border-color .15s, transform .15s;
+    white-space: nowrap;
+  }
+  .trophy-btn:hover { border-color: var(--gold); transform: translateY(-1px); }
+  .scroll-progress {
+    position: fixed; top: 56px; left: 0; height: 3px; z-index: 49;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    width: 0%;
+    transition: width .1s linear;
+  }
 
   /* ---------- Hero ---------- */
   header {
     text-align: center;
-    padding: 64px 20px 40px;
+    padding: 56px 20px 40px;
     background:
       radial-gradient(ellipse 60% 50% at 50% -10%, rgba(118,185,0,.18), transparent),
       radial-gradient(ellipse 40% 40% at 80% 10%, rgba(88,166,255,.10), transparent);
     border-bottom: 1px solid var(--border);
   }
-  header h1 {
-    font-size: clamp(1.8rem, 4vw, 3rem);
-    letter-spacing: -0.5px;
-  }
+  header h1 { font-size: clamp(1.8rem, 4vw, 3rem); letter-spacing: -0.5px; }
   header h1 .green { color: var(--accent); }
-  header .tagline {
-    color: var(--muted);
-    max-width: 760px;
-    margin: 12px auto 0;
-    font-size: 1.05rem;
-  }
-  .badges {
-    display: flex; flex-wrap: wrap; gap: 10px;
-    justify-content: center; margin-top: 22px;
-  }
+  header .tagline { color: var(--muted); max-width: 760px; margin: 12px auto 0; font-size: 1.05rem; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px; }
   .badge {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 999px;
     padding: 6px 16px;
     font-size: .85rem;
-    color: var(--text);
-    cursor: default;
     transition: transform .15s, border-color .15s;
   }
   .badge:hover { transform: translateY(-2px); border-color: var(--accent); }
   .badge b { color: var(--accent); }
+  .hint {
+    margin-top: 20px; font-size: .85rem; color: var(--muted);
+  }
+  .hint .key {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 1px 8px; font-size: .78rem;
+  }
 
   /* ---------- Sections ---------- */
   main { max-width: 1000px; margin: 0 auto; padding: 40px 20px 80px; }
   section { margin-bottom: 56px; }
-  h2 {
-    font-size: 1.5rem;
-    margin-bottom: 6px;
-    display: flex; align-items: center; gap: 10px;
-  }
+  h2 { font-size: 1.5rem; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; }
   h2 .tag {
     font-size: .7rem; font-weight: 600;
     color: var(--accent);
@@ -84,18 +130,10 @@
   .section-sub { color: var(--muted); margin-bottom: 24px; }
 
   /* ---------- Architecture diagram ---------- */
-  .diagram {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 10px 0;
-  }
+  .diagram { display: flex; flex-direction: column; align-items: center; padding: 10px 0; }
   .d-node {
-    width: 100%;
-    max-width: 620px;
-    display: flex;
-    align-items: center;
-    gap: 18px;
+    width: 100%; max-width: 620px;
+    display: flex; align-items: center; gap: 18px;
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 16px;
@@ -109,6 +147,37 @@
     border-color: var(--c, var(--accent));
     box-shadow: 0 6px 24px rgba(0,0,0,.35);
   }
+  .d-node.claimed { border-color: color-mix(in srgb, var(--c) 55%, transparent); }
+  .d-node.claimed::after {
+    content: "✓ explored";
+    position: absolute; top: -9px; right: 16px;
+    font-size: .65rem; font-weight: 700;
+    background: var(--bg);
+    color: var(--c);
+    border: 1px solid var(--c);
+    border-radius: 999px;
+    padding: 1px 8px;
+  }
+  .d-icon {
+    flex: 0 0 62px; height: 62px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.9rem;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--c) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  }
+  .d-text { flex: 1; }
+  .d-text .d-layer { font-size: .7rem; letter-spacing: 1.5px; color: var(--c); font-weight: 700; }
+  .d-text h3 { font-size: 1.08rem; margin: 1px 0 3px; }
+  .d-text p { color: var(--muted); font-size: .88rem; }
+  .d-chips { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .d-chip {
+    font-size: .72rem;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid var(--border);
+  }
   .d-link {
     flex: 0 0 auto;
     font-size: .78rem;
@@ -120,63 +189,99 @@
     transition: color .15s, border-color .15s;
   }
   .d-node:hover .d-link { color: var(--c, var(--accent)); border-color: var(--c, var(--accent)); }
-  .d-icon {
-    flex: 0 0 62px; height: 62px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.9rem;
-    border-radius: 16px;
-    background: color-mix(in srgb, var(--c) 14%, transparent);
-    border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  .d-connector { display: flex; flex-direction: column; align-items: center; height: 34px; justify-content: center; }
+  .d-connector .line { width: 2px; flex: 1; background: linear-gradient(var(--border), var(--accent)); opacity: .7; }
+  .d-connector .arrow { color: var(--accent); font-size: .8rem; line-height: 1; margin-top: -2px; }
+  .d-side { display: flex; align-items: center; gap: 14px; margin-top: 26px; color: var(--muted); font-size: .85rem; }
+  .d-side .pill { border: 1px dashed var(--accent); color: var(--accent); border-radius: 999px; padding: 4px 14px; font-size: .78rem; }
+
+  /* ---------- Safety ---------- */
+  .safety-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 12px; }
+  .safety-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; transition: transform .15s, border-color .15s; }
+  .safety-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .safety-card .icon { font-size: 1.4rem; }
+  .safety-card h3 { font-size: .98rem; margin: 6px 0 4px; }
+  .safety-card p { color: var(--muted); font-size: .87rem; }
+
+  /* ---------- Journey ---------- */
+  .timeline { position: relative; margin-left: 12px; }
+  .timeline::before { content: ""; position: absolute; left: 8px; top: 6px; bottom: 6px; width: 2px; background: var(--border); }
+  .t-item { position: relative; padding: 0 0 26px 36px; }
+  .t-item::before {
+    content: ""; position: absolute; left: 0; top: 6px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--bg); border: 3px solid var(--accent);
   }
-  .d-text { flex: 1; }
-  .d-text .d-layer {
-    font-size: .7rem; letter-spacing: 1.5px;
-    color: var(--c); font-weight: 700;
-  }
-  .d-text h3 { font-size: 1.08rem; margin: 1px 0 3px; }
-  .d-text p { color: var(--muted); font-size: .88rem; }
-  .d-chips { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 6px; }
-  .d-chip {
-    font-size: .72rem;
-    padding: 2px 9px;
-    border-radius: 999px;
-    background: rgba(255,255,255,.05);
+  .t-item.future::before { border-color: var(--muted); border-style: dashed; }
+  .t-item h3 { font-size: 1.05rem; }
+  .t-item .t-status { font-size: .72rem; letter-spacing: 1px; color: var(--accent); text-transform: uppercase; }
+  .t-item.future .t-status { color: var(--muted); }
+  .t-item p { color: var(--muted); font-size: .92rem; margin-top: 4px; }
+
+  /* ---------- Quiz ---------- */
+  .quiz-box {
+    background: var(--card);
     border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px;
+    max-width: 680px;
+  }
+  .quiz-q { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; }
+  .quiz-progress { font-size: .78rem; color: var(--muted); margin-bottom: 8px; letter-spacing: 1px; }
+  .quiz-opts { display: grid; gap: 10px; }
+  .quiz-opt {
+    text-align: left;
+    background: var(--bg-soft, #121826);
+    background: #121826;
+    border: 1px solid var(--border);
+    border-radius: 10px;
     color: var(--text);
+    padding: 12px 16px;
+    font-size: .95rem;
+    cursor: pointer;
+    transition: border-color .15s, transform .1s, background .15s;
   }
-  .d-connector {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    height: 34px;
-    justify-content: center;
+  .quiz-opt:hover:not(:disabled) { border-color: var(--accent2); transform: translateX(4px); }
+  .quiz-opt:disabled { cursor: default; }
+  .quiz-opt.correct { border-color: var(--accent); background: rgba(118,185,0,.12); }
+  .quiz-opt.wrong { border-color: #ff6b6b; background: rgba(255,107,107,.10); }
+  .quiz-feedback { margin-top: 14px; font-size: .9rem; min-height: 1.4em; }
+  .quiz-feedback.good { color: var(--accent); }
+  .quiz-feedback.bad { color: #ff8787; }
+  .quiz-next {
+    margin-top: 16px;
+    background: var(--accent);
+    border: none; border-radius: 10px;
+    color: #08110a; font-weight: 700;
+    padding: 10px 22px; font-size: .95rem;
+    cursor: pointer;
+    display: none;
   }
-  .d-connector .line {
-    width: 2px; flex: 1;
-    background: linear-gradient(var(--border), var(--accent));
-    opacity: .7;
+  .quiz-result { text-align: center; }
+  .quiz-result .big { font-size: 2.6rem; font-weight: 800; color: var(--accent); }
+  .quiz-result .judge {
+    margin: 14px auto 0; max-width: 480px;
+    background: #121826;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent3, #c792ea);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: .9rem;
+    color: var(--text);
+    text-align: left;
   }
-  .d-connector .arrow {
-    color: var(--accent);
-    font-size: .8rem;
-    line-height: 1;
-    margin-top: -2px;
-  }
-  .d-side {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-top: 26px;
+  .quiz-result .judge .j-label { font-size: .7rem; letter-spacing: 1.5px; color: #c792ea; font-weight: 700; display: block; margin-bottom: 4px; }
+  .quiz-restart {
+    margin-top: 18px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 10px;
     color: var(--muted);
+    padding: 8px 18px;
+    cursor: pointer;
     font-size: .85rem;
   }
-  .d-side .pill {
-    border: 1px dashed var(--accent);
-    color: var(--accent);
-    border-radius: 999px;
-    padding: 4px 14px;
-    font-size: .78rem;
-  }
+  .quiz-restart:hover { border-color: var(--accent2); color: var(--text); }
 
   /* ---------- Links ---------- */
   .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 12px; }
@@ -193,53 +298,98 @@
   .link-card .l-title { font-weight: 600; }
   .link-card .l-url { color: var(--muted); font-size: .8rem; word-break: break-all; }
 
-  /* ---------- Journey timeline ---------- */
-  .timeline { position: relative; margin-left: 12px; }
-  .timeline::before {
-    content: "";
-    position: absolute; left: 8px; top: 6px; bottom: 6px;
-    width: 2px; background: var(--border);
+  /* ---------- Toasts ---------- */
+  .toasts {
+    position: fixed; right: 16px; bottom: 16px; z-index: 100;
+    display: flex; flex-direction: column; gap: 10px;
+    pointer-events: none;
   }
-  .t-item { position: relative; padding: 0 0 26px 36px; }
-  .t-item::before {
-    content: "";
-    position: absolute; left: 0; top: 6px;
-    width: 18px; height: 18px;
-    border-radius: 50%;
-    background: var(--bg);
-    border: 3px solid var(--accent);
+  .toast {
+    background: var(--card);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: .9rem;
+    box-shadow: 0 8px 30px rgba(0,0,0,.5);
+    animation: toastIn .3s ease, toastOut .4s ease 3.2s forwards;
+    max-width: 320px;
   }
-  .t-item.future::before { border-color: var(--muted); border-style: dashed; }
-  .t-item h3 { font-size: 1.05rem; }
-  .t-item .t-status {
-    font-size: .72rem; letter-spacing: 1px;
-    color: var(--accent); text-transform: uppercase;
-  }
-  .t-item.future .t-status { color: var(--muted); }
-  .t-item p { color: var(--muted); font-size: .92rem; margin-top: 4px; }
+  .toast.ach { border-color: var(--gold); }
+  .toast .t-title { font-weight: 700; }
+  .toast .t-title .xp { color: var(--accent); }
+  .toast.ach .t-title .xp { color: var(--gold); }
+  .toast .t-sub { color: var(--muted); font-size: .8rem; }
+  @keyframes toastIn { from { transform: translateX(120%); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes toastOut { to { transform: translateX(120%); opacity: 0; } }
 
-  /* ---------- Safety ---------- */
-  .safety-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 12px; }
-  .safety-card {
+  /* ---------- Achievements modal ---------- */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 90;
+    background: rgba(0,0,0,.6);
+    display: none;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 18px;
+    border-radius: 16px;
+    max-width: 560px; width: 100%;
+    max-height: 80vh; overflow-y: auto;
+    padding: 24px;
   }
-  .safety-card .icon { font-size: 1.4rem; }
-  .safety-card h3 { font-size: .98rem; margin: 6px 0 4px; }
-  .safety-card p { color: var(--muted); font-size: .87rem; }
+  .modal h3 { margin-bottom: 4px; }
+  .modal .m-sub { color: var(--muted); font-size: .85rem; margin-bottom: 16px; }
+  .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px,1fr)); gap: 10px; }
+  .ach {
+    display: flex; gap: 12px; align-items: center;
+    background: #121826;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    opacity: .45;
+    filter: grayscale(1);
+    transition: opacity .3s, filter .3s, border-color .3s;
+  }
+  .ach.unlocked { opacity: 1; filter: none; border-color: var(--gold); }
+  .ach .a-icon { font-size: 1.5rem; }
+  .ach .a-name { font-size: .88rem; font-weight: 600; }
+  .ach .a-desc { font-size: .75rem; color: var(--muted); }
+  .modal-actions { margin-top: 18px; display: flex; gap: 10px; justify-content: flex-end; }
+  .modal-actions button {
+    border-radius: 8px; padding: 8px 16px; font-size: .85rem; cursor: pointer;
+    border: 1px solid var(--border); background: transparent; color: var(--muted);
+  }
+  .modal-actions button:hover { border-color: var(--accent2); color: var(--text); }
 
-  footer {
-    border-top: 1px solid var(--border);
-    text-align: center;
-    color: var(--muted);
-    font-size: .85rem;
-    padding: 28px 20px;
+  /* ---------- Confetti ---------- */
+  #confetti { position: fixed; inset: 0; z-index: 120; pointer-events: none; }
+
+  footer { border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: .85rem; padding: 28px 20px; }
+
+  @media (max-width: 640px) {
+    .hud .logo { display: none; }
+    .xp-num { display: none; }
+    .d-node { flex-wrap: wrap; }
+    .d-link { display: none; }
   }
 </style>
 </head>
 <body>
+
+<!-- HUD -->
+<div class="hud">
+  <span class="logo">🏠 <span class="green">Home AI</span></span>
+  <div class="xp-wrap">
+    <span class="lvl-chip" id="lvlChip">Lv 1</span>
+    <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+    <span class="xp-num" id="xpNum">0 XP</span>
+  </div>
+  <div class="grow"></div>
+  <button class="trophy-btn" id="trophyBtn">🏆 <span id="achCount">0</span>/7</button>
+</div>
+<div class="scroll-progress" id="scrollProgress"></div>
 
 <header>
   <h1>🏠 <span class="green">Home AI</span> Reference</h1>
@@ -254,18 +404,19 @@
     <span class="badge">🧱 <b>5-layer</b> full stack</span>
     <span class="badge">👨‍👩‍👧‍👦 Family-built &amp; family-safe</span>
   </div>
+  <p class="hint">🎮 Explore the page to earn <span class="key">XP</span> &amp; unlock all <span class="key">7 achievements</span> — including the quiz at the bottom!</p>
 </header>
 
 <main>
 
   <!-- ================= ARCHITECTURE ================= -->
-  <section id="stack">
+  <section id="stack" data-section="stack">
     <h2><span class="tag">ARCHITECTURE</span> The 5-Layer Stack</h2>
-    <p class="section-sub">From the silicon up to the agents — every layer runs inside the home.</p>
+    <p class="section-sub">From the silicon up to the agents — every layer runs inside the home. Click a card to explore it (and earn XP!).</p>
 
     <div class="diagram">
 
-      <a class="d-node" style="--c:#ff79c6" href="https://docs.earendil.com/pi/latest/sdk" target="_blank" rel="noopener">
+      <a class="d-node" data-node="agent" style="--c:#ff79c6" href="https://docs.earendil.com/pi/latest/sdk" target="_blank" rel="noopener">
         <div class="d-icon">🤖</div>
         <div class="d-text">
           <div class="d-layer">LAYER 5 · AGENT</div>
@@ -278,7 +429,7 @@
 
       <div class="d-connector"><div class="line"></div><div class="arrow">▼</div></div>
 
-      <a class="d-node" style="--c:#ffb86c" href="https://github.com/earendil-works/pi" target="_blank" rel="noopener">
+      <a class="d-node" data-node="harness" style="--c:#ffb86c" href="https://github.com/earendil-works/pi" target="_blank" rel="noopener">
         <div class="d-icon">🛠️</div>
         <div class="d-text">
           <div class="d-layer">LAYER 4 · HARNESS</div>
@@ -291,7 +442,7 @@
 
       <div class="d-connector"><div class="line"></div><div class="arrow">▼</div></div>
 
-      <a class="d-node" style="--c:#c792ea" href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">
+      <a class="d-node" data-node="model" style="--c:#c792ea" href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">
         <div class="d-icon">🧠</div>
         <div class="d-text">
           <div class="d-layer">LAYER 3 · MODEL</div>
@@ -304,7 +455,7 @@
 
       <div class="d-connector"><div class="line"></div><div class="arrow">▼</div></div>
 
-      <a class="d-node" style="--c:#58a6ff" href="https://github.com/sgl-project/sglang" target="_blank" rel="noopener">
+      <a class="d-node" data-node="inference" style="--c:#58a6ff" href="https://github.com/sgl-project/sglang" target="_blank" rel="noopener">
         <div class="d-icon">⚙️</div>
         <div class="d-text">
           <div class="d-layer">LAYER 2 · INFERENCE</div>
@@ -317,7 +468,7 @@
 
       <div class="d-connector"><div class="line"></div><div class="arrow">▼</div></div>
 
-      <a class="d-node" style="--c:#76b900" href="https://www.nvidia.com/en-us/products/workstations/dgx-spark/" target="_blank" rel="noopener">
+      <a class="d-node" data-node="hardware" style="--c:#76b900" href="https://www.nvidia.com/en-us/products/workstations/dgx-spark/" target="_blank" rel="noopener">
         <div class="d-icon">🖥️</div>
         <div class="d-text">
           <div class="d-layer">LAYER 1 · HARDWARE</div>
@@ -336,7 +487,7 @@
   </section>
 
   <!-- ================= SAFETY ================= -->
-  <section id="safety">
+  <section id="safety" data-section="safety">
     <h2><span class="tag">PRIVACY</span> Safe by Design</h2>
     <p class="section-sub">Why this stack can be trusted with family data.</p>
     <div class="safety-grid">
@@ -348,7 +499,7 @@
   </section>
 
   <!-- ================= JOURNEY ================= -->
-  <section id="journey">
+  <section id="journey" data-section="journey">
     <h2><span class="tag">LEARNING PATH</span> The Family Journey</h2>
     <p class="section-sub">How we grew from "make an agent that acts like me" to real-world problem solving.</p>
 
@@ -381,28 +532,35 @@
     </div>
   </section>
 
+  <!-- ================= QUIZ ================= -->
+  <section id="quiz" data-section="quiz">
+    <h2><span class="tag">CHALLENGE</span> Prove Your Stack Knowledge</h2>
+    <p class="section-sub">5 questions. The LLM-as-judge is watching. 👀</p>
+    <div class="quiz-box" id="quizBox"></div>
+  </section>
+
   <!-- ================= LINKS ================= -->
-  <section id="links">
+  <section id="links" data-section="links">
     <h2><span class="tag">REFERENCES</span> Key Links</h2>
     <p class="section-sub">Everything that makes the stack work.</p>
     <div class="links">
-      <a class="link-card" href="https://www.nvidia.com/en-us/products/workstations/dgx-spark/" target="_blank" rel="noopener">
+      <a class="link-card" data-link="dgx" href="https://www.nvidia.com/en-us/products/workstations/dgx-spark/" target="_blank" rel="noopener">
         <div class="l-title">🖥️ NVIDIA DGX Spark</div>
         <div class="l-url">nvidia.com/en-us/products/workstations/dgx-spark</div>
       </a>
-      <a class="link-card" href="https://github.com/sgl-project/sglang" target="_blank" rel="noopener">
+      <a class="link-card" data-link="sglang" href="https://github.com/sgl-project/sglang" target="_blank" rel="noopener">
         <div class="l-title">⚙️ SGLang — LLM inference engine</div>
         <div class="l-url">github.com/sgl-project/sglang</div>
       </a>
-      <a class="link-card" href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">
+      <a class="link-card" data-link="qwen" href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">
         <div class="l-title">🧠 Qwen4-35B-A3B model weights</div>
         <div class="l-url">huggingface.co/Qwen/Qwen4-35B-A3B</div>
       </a>
-      <a class="link-card" href="https://github.com/earendil-works/pi" target="_blank" rel="noopener">
+      <a class="link-card" data-link="pi" href="https://github.com/earendil-works/pi" target="_blank" rel="noopener">
         <div class="l-title">🛠️ Pi Harness</div>
         <div class="l-url">github.com/earendil-works/pi</div>
       </a>
-      <a class="link-card" href="https://docs.earendil.com/pi/latest/sdk" target="_blank" rel="noopener">
+      <a class="link-card" data-link="sdk" href="https://docs.earendil.com/pi/latest/sdk" target="_blank" rel="noopener">
         <div class="l-title">🤖 Pi SDK</div>
         <div class="l-url">docs.earendil.com/pi/latest/sdk</div>
       </a>
@@ -412,8 +570,296 @@
 </main>
 
 <footer>
-  Home AI Reference · 5 layers · 100% local &amp; private · Built with the family 🏡
+  Home AI Reference · 5 layers · 100% local &amp; private · Built with the family 🏡 ·
+  <span id="footerXp"></span>
 </footer>
 
+<!-- Achievements modal -->
+<div class="modal-overlay" id="achModal">
+  <div class="modal">
+    <h3>🏆 Achievements</h3>
+    <p class="m-sub" id="achSummary"></p>
+    <div class="ach-grid" id="achGrid"></div>
+    <div class="modal-actions">
+      <button id="resetBtn">↺ Reset progress</button>
+      <button id="closeModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ============ State ============ */
+const XP_PER_LEVEL = 100;
+const STORE_KEY = 'homeAiGameV1';
+let state = { xp: 0, ach: {}, nodes: {}, links: {}, sections: {}, quizBest: 0 };
+try { state = Object.assign(state, JSON.parse(localStorage.getItem(STORE_KEY) || '{}')); } catch (e) {}
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+const ACHIEVEMENTS = [
+  { id: 'first',    icon: '🐣', name: 'First Steps',      desc: 'Earn your first XP' },
+  { id: 'tour',     icon: '🗺️', name: 'Full Tour',         desc: 'Scroll all the way to the bottom' },
+  { id: 'stack',    icon: '🔍', name: 'Stack Explorer',    desc: 'Explore all 5 layers of the diagram' },
+  { id: 'links',    icon: '🔗', name: 'Link Explorer',     desc: 'Open all 5 reference links' },
+  { id: 'privacy',  icon: '🛡️', name: 'Privacy Guardian',  desc: 'Read the Safe by Design section' },
+  { id: 'quiz',     icon: '🎯', name: 'Sharp Shooter',     desc: 'Get 4+ correct in the quiz' },
+  { id: 'perfect',  icon: '👑', name: 'Quiz Master',       desc: 'Score a perfect 5/5' },
+];
+
+/* ============ HUD ============ */
+const xpFill = document.getElementById('xpFill');
+const xpNum = document.getElementById('xpNum');
+const lvlChip = document.getElementById('lvlChip');
+const achCount = document.getElementById('achCount');
+const footerXp = document.getElementById('footerXp');
+
+function level() { return Math.floor(state.xp / XP_PER_LEVEL) + 1; }
+function renderHud() {
+  const inLevel = state.xp % XP_PER_LEVEL;
+  xpFill.style.width = (inLevel / XP_PER_LEVEL * 100) + '%';
+  xpNum.textContent = state.xp + ' XP';
+  lvlChip.textContent = 'Lv ' + level();
+  achCount.textContent = Object.keys(state.ach).length;
+  footerXp.textContent = state.xp > 0 ? 'Explorer level ' + level() + ' · ' + state.xp + ' XP' : '';
+}
+
+/* ============ Toasts & confetti ============ */
+const toastsEl = document.getElementById('toasts');
+function toast(title, sub, isAch) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (isAch ? ' ach' : '');
+  t.innerHTML = '<div class="t-title">' + title + '</div>' + (sub ? '<div class="t-sub">' + sub + '</div>' : '');
+  toastsEl.appendChild(t);
+  setTimeout(() => t.remove(), 3800);
+}
+
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+let particles = [];
+function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+addEventListener('resize', resize); resize();
+function confetti(n) {
+  const colors = ['#76b900', '#58a6ff', '#c792ea', '#ffd166', '#ff79c6', '#ffb86c'];
+  for (let i = 0; i < n; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * canvas.height * .3,
+      vx: (Math.random() - .5) * 3,
+      vy: 2 + Math.random() * 3.5,
+      s: 5 + Math.random() * 6,
+      r: Math.random() * Math.PI,
+      vr: (Math.random() - .5) * .25,
+      c: colors[(Math.random() * colors.length) | 0],
+    });
+  }
+  if (particles.length === n) requestAnimationFrame(tickConfetti);
+}
+function tickConfetti() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.r += p.vr;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+    ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6);
+    ctx.restore();
+  });
+  particles = particles.filter(p => p.y < canvas.height + 30);
+  if (particles.length) requestAnimationFrame(tickConfetti);
+  else ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+/* ============ XP & achievements ============ */
+let lastLevel = level();
+function addXP(amount, reason) {
+  state.xp += amount;
+  save();
+  const lv = level();
+  if (lv > lastLevel) {
+    lastLevel = lv;
+    toast('🎉 Level up! <span class="xp">Lv ' + lv + '</span>', 'You are becoming a Home AI expert.');
+    confetti(120);
+  } else {
+    toast('<span class="xp">+' + amount + ' XP</span>', reason);
+  }
+  unlock('first');
+  renderHud();
+}
+function unlock(id) {
+  if (state.ach[id]) return;
+  const a = ACHIEVEMENTS.find(x => x.id === id);
+  if (!a) return;
+  state.ach[id] = true;
+  save();
+  toast(a.icon + ' Achievement: <span class="xp">' + a.name + '</span>', a.desc, true);
+  confetti(80);
+  renderHud();
+  renderAchGrid();
+}
+
+/* ============ Section views ============ */
+const seen = new Set();
+const sectionObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting || seen.has(e.target)) return;
+    seen.add(e.target);
+    const id = e.target.dataset.section;
+    if (!state.sections[id]) {
+      state.sections[id] = true; save();
+      addXP(5, 'Discovered a new section');
+    }
+    if (id === 'safety') unlock('privacy');
+    if (seen.size >= 5) { /* all sections seen */ }
+  });
+}, { threshold: .35 });
+document.querySelectorAll('section[data-section]').forEach(s => sectionObserver.observe(s));
+
+/* ============ Diagram nodes ============ */
+document.querySelectorAll('.d-node').forEach(node => {
+  const id = node.dataset.node;
+  if (state.nodes[id]) node.classList.add('claimed');
+  node.addEventListener('click', () => {
+    if (!state.nodes[id]) {
+      state.nodes[id] = true; save();
+      node.classList.add('claimed');
+      addXP(10, 'Explored the ' + node.querySelector('h3').textContent);
+      if (Object.keys(state.nodes).length === 5) unlock('stack');
+    }
+  });
+});
+
+/* ============ Reference links ============ */
+document.querySelectorAll('.link-card').forEach(card => {
+  const id = card.dataset.link;
+  card.addEventListener('click', () => {
+    if (!state.links[id]) {
+      state.links[id] = true; save();
+      addXP(10, 'Visited a reference link');
+      if (Object.keys(state.links).length === 5) unlock('links');
+    }
+  });
+});
+
+/* ============ Scroll: progress + full tour ============ */
+const sp = document.getElementById('scrollProgress');
+let tourDone = !!state.ach['tour'];
+addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const p = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+  sp.style.width = p + '%';
+  if (!tourDone && p > 96) { tourDone = true; unlock('tour'); }
+}, { passive: true });
+
+/* ============ Quiz ============ */
+const QUESTIONS = [
+  { q: 'Which GPU architecture powers the NVIDIA DGX Spark?',
+    opts: ['Ampere', 'Hopper', 'Blackwell', 'Ada Lovelace'], a: 2 },
+  { q: 'How much unified memory does the DGX Spark have?',
+    opts: ['32 GiB', '64 GiB', '128 GiB', '256 GiB'], a: 2 },
+  { q: 'Which inference engine serves the model with KV Cache?',
+    opts: ['vLLM', 'SGLang', 'llama.cpp', 'Ollama'], a: 1 },
+  { q: 'Qwen4-35B-A3B is a Mixture-of-Experts model. Roughly how many parameters are active per token?',
+    opts: ['35B', '14B', '7B', '~3B'], a: 3 },
+  { q: 'In the family journey, what do the agents iterate on to improve their quiz score?',
+    opts: ['Their system prompts', 'Their GPU clocks', 'The quiz answers', 'Their temperature only'], a: 0 },
+];
+const JUDGE = [
+  { min: 5, verdict: 'Perfect score! The judge is impressed. You could write the system prompts for the family agents yourself. 👑' },
+  { min: 4, verdict: 'Excellent! The judge nods approvingly. You clearly understand this stack — almost agent-level thinking.' },
+  { min: 3, verdict: 'Solid work! The judge says you get the big picture. Re-read the diagram to close the gaps.' },
+  { min: 1, verdict: 'A start! The judge suggests another lap around the 5-layer diagram, then try again.' },
+  { min: 0, verdict: 'The judge has seen worse from a freshly-cloned agent. Scroll back up and explore — the answers are all there!' },
+];
+const quizBox = document.getElementById('quizBox');
+let qi = 0, score = 0;
+
+function renderQuestion() {
+  const q = QUESTIONS[qi];
+  quizBox.innerHTML =
+    '<div class="quiz-progress">QUESTION ' + (qi + 1) + ' / ' + QUESTIONS.length + ' · SCORE ' + score + '</div>' +
+    '<div class="quiz-q">' + q.q + '</div>' +
+    '<div class="quiz-opts">' + q.opts.map((o, i) =>
+      '<button class="quiz-opt" data-i="' + i + '">' + String.fromCharCode(65 + i) + '. ' + o + '</button>'
+    ).join('') + '</div>' +
+    '<div class="quiz-feedback" id="qFeedback"></div>' +
+    '<button class="quiz-next" id="qNext">' + (qi === QUESTIONS.length - 1 ? 'See the judge\'s verdict →' : 'Next question →') + '</button>';
+  quizBox.querySelectorAll('.quiz-opt').forEach(btn => {
+    btn.addEventListener('click', () => answer(+btn.dataset.i, btn));
+  });
+  document.getElementById('qNext').addEventListener('click', () => {
+    qi++;
+    if (qi < QUESTIONS.length) renderQuestion(); else renderResult();
+  });
+}
+function answer(i, btn) {
+  const q = QUESTIONS[qi];
+  const fb = document.getElementById('qFeedback');
+  quizBox.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+  if (i === q.a) {
+    btn.classList.add('correct');
+    fb.textContent = '✅ Correct! +20 XP';
+    fb.className = 'quiz-feedback good';
+    score++;
+    addXP(20, 'Correct answer');
+  } else {
+    btn.classList.add('wrong');
+    quizBox.querySelectorAll('.quiz-opt')[q.a].classList.add('correct');
+    fb.textContent = '❌ Not quite — the right answer is highlighted.';
+    fb.className = 'quiz-feedback bad';
+  }
+  document.getElementById('qNext').style.display = 'inline-block';
+}
+function renderResult() {
+  const pct = score / QUESTIONS.length;
+  const judge = JUDGE.find(j => score >= j.min);
+  let bonus = 0;
+  if (score >= 4) { unlock('quiz'); bonus = 30; }
+  if (score === QUESTIONS.length) { unlock('perfect'); bonus = 50; }
+  if (score > (state.quizBest || 0)) { state.quizBest = score; save(); }
+  if (bonus) addXP(bonus, 'Quiz bonus');
+  quizBox.innerHTML =
+    '<div class="quiz-result">' +
+    '<div class="quiz-progress">FINAL RESULT' + (state.quizBest ? ' · BEST: ' + state.quizBest + '/5' : '') + '</div>' +
+    '<div class="big">' + score + ' / ' + QUESTIONS.length + '</div>' +
+    '<div class="judge"><span class="j-label">🧑‍⚖️ LLM-AS-JUDGE SAYS</span>' + judge.verdict + '</div>' +
+    '<button class="quiz-restart" id="quizRestart">↺ Try again</button>' +
+    '</div>';
+  document.getElementById('quizRestart').addEventListener('click', () => { qi = 0; score = 0; renderQuestion(); });
+}
+renderQuestion();
+
+/* ============ Achievements modal ============ */
+const achModal = document.getElementById('achModal');
+const achGrid = document.getElementById('achGrid');
+const achSummary = document.getElementById('achSummary');
+function renderAchGrid() {
+  achGrid.innerHTML = ACHIEVEMENTS.map(a =>
+    '<div class="ach' + (state.ach[a.id] ? ' unlocked' : '') + '">' +
+    '<div class="a-icon">' + (state.ach[a.id] ? a.icon : '🔒') + '</div>' +
+    '<div><div class="a-name">' + a.name + '</div><div class="a-desc">' + a.desc + '</div></div>' +
+    '</div>'
+  ).join('');
+  const n = Object.keys(state.ach).length;
+  achSummary.textContent = n + ' of ' + ACHIEVEMENTS.length + ' unlocked · ' + state.xp + ' XP · Level ' + level();
+}
+document.getElementById('trophyBtn').addEventListener('click', () => { renderAchGrid(); achModal.classList.add('show'); });
+document.getElementById('closeModal').addEventListener('click', () => achModal.classList.remove('show'));
+achModal.addEventListener('click', e => { if (e.target === achModal) achModal.classList.remove('show'); });
+document.getElementById('resetBtn').addEventListener('click', () => {
+  state = { xp: 0, ach: {}, nodes: {}, links: {}, sections: {}, quizBest: 0 };
+  save();
+  lastLevel = 1; tourDone = false;
+  seen.clear();
+  document.querySelectorAll('.d-node').forEach(n => n.classList.remove('claimed'));
+  qi = 0; score = 0; renderQuestion();
+  renderHud(); renderAchGrid();
+  achModal.classList.remove('show');
+  toast('↺ Progress reset', 'A fresh start — explore again!');
+});
+
+/* ============ Init ============ */
+renderHud();
+renderAchGrid();
+</script>
 </body>
 </html>
