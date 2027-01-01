@@ -1,0 +1,50 @@
+# Sensitive terms scanned on EVERY commit (case-insensitive, ERE regex).
+# One pattern per line. Lines starting with # are comments.
+#
+# Extend freely: add family names, project codenames, regexes, etc.
+#   - Use grep -E syntax: 401\(k\)  |  (SSN|ein|tax id)
+#   - Wrap short acronyms in word boundaries (\bSSN\b) to avoid substring
+#     false positives like className matching /SSN/i
+#   - Findings are surfaced for confirmation (confirm-then-ask), not hard blocks,
+#     so occasional false positives are acceptable by design.
+
+# --- income ---
+income
+salary
+compensation
+paycheck
+pay stub
+\bW-2\b
+tax return
+\b1040\b
+bonus
+equity grant
+\bRSU\b
+commission check
+
+# --- financial ---
+bank account
+routing number
+account number
+credit card
+\bSSN\b
+social security
+net worth
+investment portfolio
+401\(k\)
+\bIRA\b
+mortgage
+loan application
+wire transfer
+
+# --- legal ---
+lawsuit
+subpoena
+attorney-client
+non-disclosure
+\bNDA\b
+settlement agreement
+legal dispute
+divorce
+custody
+deposition

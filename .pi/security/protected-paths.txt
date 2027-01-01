@@ -1,0 +1,13 @@
+# Protected paths — hard-blocked for agent read, write, and edit operations.
+# (pi-family security.ts gates reads too, closing the read-and-exfiltrate gap;
+#  bash-side access to these directories requires confirmation.)
+# One path fragment per line; an operation is blocked if its path CONTAINS a fragment.
+# A leading ~/ in a fragment expands to the home directory (~/Documents/ matches
+# /Users/<name>/Documents/…). Lines starting with # are comments. Built-in defaults (always active):
+#   .env, .git/config, .git/hooks, .ssh/, id_rsa, id_ed25519, .aws/credentials,
+#   .kube/, keychain, Chrome/Safari/Mail data dirs, /etc/
+#
+# Add entries below to extend:
+~/Documents/
+~/Pictures/
+~/Desktop/
