@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home AI Reference — A Full Private AI Stack at Home</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --bg-soft: #121826;
+    --card: #161d2e;
+    --card-hover: #1c2438;
+    --accent: #76b900;   /* NVIDIA green */
+    --accent2: #58a6ff;
+    --accent3: #c792ea;
+    --text: #e6edf3;
+    --muted: #8b98a9;
+    --border: #263042;
+    --glow: 0 0 24px rgba(118,185,0,.25);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---------- Hero ---------- */
+  header {
+    text-align: center;
+    padding: 64px 20px 40px;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% -10%, rgba(118,185,0,.18), transparent),
+      radial-gradient(ellipse 40% 40% at 80% 10%, rgba(88,166,255,.10), transparent);
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 {
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    letter-spacing: -0.5px;
+  }
+  header h1 .green { color: var(--accent); }
+  header .tagline {
+    color: var(--muted);
+    max-width: 760px;
+    margin: 12px auto 0;
+    font-size: 1.05rem;
+  }
+  .badges {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    justify-content: center; margin-top: 22px;
+  }
+  .badge {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: .85rem;
+    color: var(--text);
+    cursor: default;
+    transition: transform .15s, border-color .15s;
+  }
+  .badge:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .badge b { color: var(--accent); }
+
+  /* ---------- Stat counters ---------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    max-width: 1000px;
+    margin: 36px auto 0;
+    padding: 0 20px;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    text-align: center;
+  }
+  .stat .num {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat .lbl { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+
+  /* ---------- Sections ---------- */
+  main { max-width: 1000px; margin: 0 auto; padding: 40px 20px 80px; }
+  section { margin-bottom: 56px; }
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  h2 .tag {
+    font-size: .7rem; font-weight: 600;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 2px 8px;
+    letter-spacing: 1px;
+  }
+  .section-sub { color: var(--muted); margin-bottom: 20px; }
+
+  /* ---------- Layer stack ---------- */
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+  .layer {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: background .15s;
+  }
+  .layer:hover { background: var(--card-hover); }
+  .layer-head {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .layer-num {
+    flex: 0 0 38px; height: 38px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(118,185,0,.12);
+    color: var(--accent);
+    border-radius: 10px;
+    font-weight: 700;
+  }
+  .layer-title { flex: 1; }
+  .layer-title h3 { font-size: 1.05rem; }
+  .layer-title p { color: var(--muted); font-size: .85rem; }
+  .layer .chev { color: var(--muted); transition: transform .25s; }
+  .layer.open .chev { transform: rotate(90deg); }
+  .layer-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .3s ease;
+  }
+  .layer.open .layer-body { max-height: 400px; }
+  .layer-body-inner {
+    padding: 0 20px 18px 72px;
+    color: var(--text);
+    font-size: .95rem;
+  }
+  .layer-body-inner ul { margin: 8px 0 0 18px; color: var(--muted); }
+  .layer-body-inner li { margin-bottom: 4px; }
+  .chip {
+    display: inline-block;
+    background: rgba(88,166,255,.12);
+    color: var(--accent2);
+    border-radius: 6px;
+    padding: 1px 8px;
+    font-size: .78rem;
+    margin-right: 6px;
+  }
+  .layer:nth-child(1) { border-left-color: #76b900; }
+  .layer:nth-child(2) { border-left-color: #58a6ff; }
+  .layer:nth-child(3) { border-left-color: #c792ea; }
+  .layer:nth-child(4) { border-left-color: #ffb86c; }
+  .layer:nth-child(5) { border-left-color: #ff79c6; }
+  .layer:nth-child(1) .layer-num { color:#76b900; background: rgba(118,185,0,.12); }
+  .layer:nth-child(2) .layer-num { color:#58a6ff; background: rgba(88,166,255,.12); }
+  .layer:nth-child(3) .layer-num { color:#c792ea; background: rgba(199,146,234,.12); }
+  .layer:nth-child(4) .layer-num { color:#ffb86c; background: rgba(255,184,108,.12); }
+  .layer:nth-child(5) .layer-num { color:#ff79c6; background: rgba(255,121,198,.12); }
+
+  /* ---------- Links ---------- */
+  .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 12px; }
+  .link-card {
+    display: block;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    color: var(--text);
+    transition: transform .15s, border-color .15s;
+  }
+  .link-card:hover { transform: translateY(-3px); border-color: var(--accent2); text-decoration: none; }
+  .link-card .l-title { font-weight: 600; }
+  .link-card .l-url { color: var(--muted); font-size: .8rem; word-break: break-all; }
+
+  /* ---------- Journey timeline ---------- */
+  .timeline { position: relative; margin-left: 12px; }
+  .timeline::before {
+    content: "";
+    position: absolute; left: 8px; top: 6px; bottom: 6px;
+    width: 2px; background: var(--border);
+  }
+  .t-item { position: relative; padding: 0 0 26px 36px; }
+  .t-item::before {
+    content: "";
+    position: absolute; left: 0; top: 6px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 3px solid var(--accent);
+  }
+  .t-item.future::before { border-color: var(--muted); border-style: dashed; }
+  .t-item h3 { font-size: 1.05rem; }
+  .t-item .t-status {
+    font-size: .72rem; letter-spacing: 1px;
+    color: var(--accent); text-transform: uppercase;
+  }
+  .t-item.future .t-status { color: var(--muted); }
+  .t-item p { color: var(--muted); font-size: .92rem; margin-top: 4px; }
+
+  /* ---------- Safety ---------- */
+  .safety-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 12px; }
+  .safety-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .safety-card .icon { font-size: 1.4rem; }
+  .safety-card h3 { font-size: .98rem; margin: 6px 0 4px; }
+  .safety-card p { color: var(--muted); font-size: .87rem; }
+
+  footer {
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--muted);
+    font-size: .85rem;
+    padding: 28px 20px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏠 <span class="green">Home AI</span> Reference</h1>
+  <p class="tagline">
+    A full AI stack running at home — private by design, safe by default,
+    with zero leakage of personal information. Fast enough for real coding work,
+    and built so the whole family can learn by building.
+  </p>
+  <div class="badges">
+    <span class="badge">🔒 <b>100% local</b> — no personal data leaves the house</span>
+    <span class="badge">⚡ <b>~100 tokens/s</b> for code writing</span>
+    <span class="badge">🧱 <b>5-layer</b> full stack</span>
+    <span class="badge">👨‍👩‍👧‍👦 Family-built &amp; family-safe</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num" data-target="100" data-suffix=" tok/s">0</div><div class="lbl">Code generation speed</div></div>
+    <div class="stat"><div class="num" data-target="1000000" data-suffix="" data-format="m">0</div><div class="lbl">Lines of code written so far</div></div>
+    <div class="stat"><div class="num" data-target="128" data-suffix=" GiB">0</div><div class="lbl">Unified memory on DGX Spark</div></div>
+    <div class="stat"><div class="num" data-target="0" data-suffix=" leaks">0</div><div class="lbl">Personal info leaked — by design</div></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ================= STACK ================= -->
+  <section id="stack">
+    <h2><span class="tag">ARCHITECTURE</span> The 5-Layer Stack</h2>
+    <p class="section-sub">Click each layer to expand. Everything runs on hardware inside the home.</p>
+
+    <div class="stack">
+      <div class="layer open">
+        <div class="layer-head" onclick="toggleLayer(this)">
+          <div class="layer-num">5</div>
+          <div class="layer-title">
+            <h3>🤖 Agent Layer — Agents built on the Pi SDK</h3>
+            <p>Autonomous agents the kids build and extend</p>
+          </div>
+          <span class="chev">▶</span>
+        </div>
+        <div class="layer-body"><div class="layer-body-inner">
+          Agents built with the <b>Pi SDK</b> can read files, run tools, and drive tasks end-to-end.
+          <ul>
+            <li>Started by cloning kid personalities as faithfully as possible</li>
+            <li>Then auto-participating in quiz games, scoring themselves via LLM-as-judge</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="layer">
+        <div class="layer-head" onclick="toggleLayer(this)">
+          <div class="layer-num">4</div>
+          <div class="layer-title">
+            <h3>🛠️ Harness Layer — Pi Harness</h3>
+            <p>The coding-agent harness that orchestrates tools &amp; sessions</p>
+          </div>
+          <span class="chev">▶</span>
+        </div>
+        <div class="layer-body"><div class="layer-body-inner">
+          The <b>Pi harness</b> gives the model real agency: file editing, shell execution,
+          session management, and tool orchestration — powering the ~100 tok/s coding workflow.
+          <ul>
+            <li><span class="chip">read</span><span class="chip">edit</span><span class="chip">write</span><span class="chip">bash</span></li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="layer">
+        <div class="layer-head" onclick="toggleLayer(this)">
+          <div class="layer-num">3</div>
+          <div class="layer-title">
+            <h3>🧠 Model Layer — Qwen4-35B-A3B</h3>
+            <p>Open-weight MoE model, runs comfortably in unified memory</p>
+          </div>
+          <span class="chev">▶</span>
+        </div>
+        <div class="layer-body"><div class="layer-body-inner">
+          <b>Qwen4-35B-A3B</b> — a 35B-parameter Mixture-of-Experts model with ~3B active
+          parameters per token, making it fast on desktop-class hardware while staying strong
+          at code and reasoning.
+          <ul>
+            <li>35B total / 3B active — efficient inference</li>
+            <li>Open weights, inspectable and private</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="layer">
+        <div class="layer-head" onclick="toggleLayer(this)">
+          <div class="layer-num">2</div>
+          <div class="layer-title">
+            <h3>⚙️ LLM Inference Layer — SGLang</h3>
+            <p>High-throughput serving with KV Cache support</p>
+          </div>
+          <span class="chev">▶</span>
+        </div>
+        <div class="layer-body"><div class="layer-body-inner">
+          <b>SGLang</b> serves the model with advanced scheduling and
+          <b>KV Cache</b> reuse, which is the key to hitting ~100 tokens/s on code generation.
+          <ul>
+            <li>KV Cache: prefix reuse across turns &amp; agents</li>
+            <li>RadixAttention-style prefix caching for long agent sessions</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="layer">
+        <div class="layer-head" onclick="toggleLayer(this)">
+          <div class="layer-num">1</div>
+          <div class="layer-title">
+            <h3>🖥️ Hardware Layer — NVIDIA DGX Spark</h3>
+            <p>128 GiB unified memory · Blackwell GPU</p>
+          </div>
+          <span class="chev">▶</span>
+        </div>
+        <div class="layer-body"><div class="layer-body-inner">
+          An <b>NVIDIA DGX Spark</b> desktop AI computer:
+          <ul>
+            <li>128 GiB unified memory — room for the full model + long contexts</li>
+            <li>Blackwell-generation GPU architecture</li>
+            <li>Runs entirely offline → nothing personal ever leaves the house</li>
+          </ul>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SAFETY ================= -->
+  <section id="safety">
+    <h2><span class="tag">PRIVACY</span> Safe by Design</h2>
+    <p class="section-sub">Why this stack can be trusted with family data.</p>
+    <div class="safety-grid">
+      <div class="safety-card"><div class="icon">🔌</div><h3>Fully Offline Capable</h3><p>Inference, models, and agents all run on local hardware. No cloud API round-trips for personal content.</p></div>
+      <div class="safety-card"><div class="icon">🕵️</div><h3>No Data Exfiltration</h3><p>Open-weight model + local serving means prompts and code never leave the network perimeter.</p></div>
+      <div class="safety-card"><div class="icon">👀</div><h3>Inspectability</h3><p>Every layer is open source — hardware specs, SGLang serving, model weights, harness, and SDK are all auditable.</p></div>
+      <div class="safety-card"><div class="icon">🧒</div><h3>Kid-Appropriate by Construction</h3><p>Agents are sandboxed locally; the family controls what tools they can use and what they can see.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= JOURNEY ================= -->
+  <section id="journey">
+    <h2><span class="tag">LEARNING PATH</span> The Family Journey</h2>
+    <p class="section-sub">How we grew from "make an agent that acts like me" to real-world problem solving.</p>
+
+    <div class="timeline">
+      <div class="t-item">
+        <div class="t-status">✓ Phase 1</div>
+        <h3>Clone Yourself</h3>
+        <p>First, the kids built an agent that behaves like themselves as much as possible —
+           a fun, motivating way to learn prompting, system prompts, and agent design.</p>
+      </div>
+      <div class="t-item">
+        <div class="t-status">✓ Phase 2</div>
+        <h3>Quiz Game + LLM-as-Judge</h3>
+        <p>We built a quiz game and let the agents participate automatically.
+           An LLM judges each run, and the agents <b>iterate their system prompts over multiple rounds</b>
+           to climb the score leaderboard — a live feedback loop for prompt engineering.</p>
+      </div>
+      <div class="t-item">
+        <div class="t-status">✓ Phase 3</div>
+        <h3>Real-World Problems in the Game</h3>
+        <p>Now we're exploring how agents solve real-world problems inside the quiz game —
+           turning game scores into practical skills.</p>
+      </div>
+      <div class="t-item future">
+        <div class="t-status">→ Next</div>
+        <h3>More Agents, More Domains</h3>
+        <p>Expand the quiz game with new domains, add more family members' agents,
+           and keep the LLM-as-judge loop running to push scores higher.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LINKS ================= -->
+  <section id="links">
+    <h2><span class="tag">REFERENCES</span> Key Links</h2>
+    <p class="section-sub">Everything that makes the stack work.</p>
+    <div class="links">
+      <a class="link-card" href="https://www.nvidia.com/en-us/products/workstations/dgx-spark/" target="_blank" rel="noopener">
+        <div class="l-title">🖥️ NVIDIA DGX Spark</div>
+        <div class="l-url">nvidia.com/en-us/products/workstations/dgx-spark</div>
+      </a>
+      <a class="link-card" href="https://github.com/sgl-project/sglang" target="_blank" rel="noopener">
+        <div class="l-title">⚙️ SGLang — LLM inference engine</div>
+        <div class="l-url">github.com/sgl-project/sglang</div>
+      </a>
+      <a class="link-card" href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">
+        <div class="l-title">🧠 Qwen4-35B-A3B model weights</div>
+        <div class="l-url">huggingface.co/Qwen/Qwen4-35B-A3B</div>
+      </a>
+      <a class="link-card" href="https://github.com/earendil-works/pi" target="_blank" rel="noopener">
+        <div class="l-title">🛠️ Pi Harness</div>
+        <div class="l-url">github.com/earendil-works/pi</div>
+      </a>
+      <a class="link-card" href="https://docs.earendil.com/pi/latest/sdk-example-agents" target="_blank" rel="noopener">
+        <div class="l-title">🤖 Pi SDK — Example Agents</div>
+        <div class="l-url">docs.earendil.com/pi/latest/sdk-example-agents</div>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Home AI Reference · 5 layers · 100% local &amp; private · Built with the family 🏡
+</footer>
+
+<script>
+  // Accordion
+  function toggleLayer(head) {
+    head.parentElement.classList.toggle('open');
+  }
+
+  // Animated counters
+  const stats = document.querySelectorAll('.stat .num');
+  const fmt = (el, v) => {
+    if (el.dataset.format === 'm') return (v / 1000000).toFixed(0) + 'M';
+    return v.toLocaleString() + (el.dataset.suffix || '');
+  };
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      const el = e.target, target = +el.dataset.target, dur = 1400, t0 = performance.now();
+      (function tick(t) {
+        const p = Math.min((t - t0) / dur, 1);
+        el.textContent = fmt(el, Math.round(target * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(tick);
+      })(t0);
+    });
+  }, { threshold: .4 });
+  stats.forEach(s => io.observe(s));
+</script>
+</body>
+</html>
