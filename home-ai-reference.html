@@ -103,11 +103,23 @@
     transition: transform .15s, border-color .15s, box-shadow .15s;
     position: relative;
   }
+  a.d-node { color: inherit; text-decoration: none; }
   .d-node:hover {
     transform: translateY(-3px);
     border-color: var(--c, var(--accent));
     box-shadow: 0 6px 24px rgba(0,0,0,.35);
   }
+  .d-link {
+    flex: 0 0 auto;
+    font-size: .78rem;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 12px;
+    white-space: nowrap;
+    transition: color .15s, border-color .15s;
+  }
+  .d-node:hover .d-link { color: var(--c, var(--accent)); border-color: var(--c, var(--accent)); }
   .d-icon {
     flex: 0 0 62px; height: 62px;
     display: flex; align-items: center; justify-content: center;
@@ -253,7 +265,7 @@
 
     <div class="diagram">
 
-      <div class="d-node" style="--c:#ff79c6">
+      <a class="d-node" style="--c:#ff79c6" href="https://docs.earendil.com/pi/latest/sdk-example-agents" target="_blank" rel="noopener">
         <div class="d-icon">🤖</div>
         <div class="d-text">
           <div class="d-layer">LAYER 5 · AGENT</div>
@@ -261,11 +273,12 @@
           <p>Autonomous agents the kids build — reading files, running tools, driving tasks end-to-end.</p>
           <div class="d-chips"><span class="d-chip">Pi SDK</span><span class="d-chip">quiz-game agents</span></div>
         </div>
-      </div>
+        <span class="d-link">Pi SDK docs ↗</span>
+      </a>
 
       <div class="d-connector"><div class="line"></div><div class="arrow">▼</div></div>
 
-      <div class="d-node" style="--c:#ffb86c">
+      <a class="d-node" style="--c:#ffb86c" href="https://github.com/earendil-works/pi" target="_blank" rel="noopener">
         <div class="d-icon">🛠️</div>
         <div class="d-text">
           <div class="d-layer">LAYER 4 · HARNESS</div>
@@ -273,11 +286,12 @@
           <p>The coding-agent harness that orchestrates tools &amp; sessions — powering the ~100 tok/s workflow.</p>
           <div class="d-chips"><span class="d-chip">read</span><span class="d-chip">edit</span><span class="d-chip">write</span><span class="d-chip">bash</span></div>
         </div>
-      </div>
+        <span class="d-link">github.com ↗</span>
+      </a>
 
       <div class="d-connector"><div class="line"></div><div class="arrow">▼</div></div>
 
-      <div class="d-node" style="--c:#c792ea">
+      <a class="d-node" style="--c:#c792ea" href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">
         <div class="d-icon">🧠</div>
         <div class="d-text">
           <div class="d-layer">LAYER 3 · MODEL</div>
@@ -285,11 +299,12 @@
           <p>Open-weight Mixture-of-Experts model — 35B total, ~3B active per token. Fast and strong at code.</p>
           <div class="d-chips"><span class="d-chip">MoE 35B-A3B</span><span class="d-chip">open weights</span></div>
         </div>
-      </div>
+        <span class="d-link">Hugging Face ↗</span>
+      </a>
 
       <div class="d-connector"><div class="line"></div><div class="arrow">▼</div></div>
 
-      <div class="d-node" style="--c:#58a6ff">
+      <a class="d-node" style="--c:#58a6ff" href="https://github.com/sgl-project/sglang" target="_blank" rel="noopener">
         <div class="d-icon">⚙️</div>
         <div class="d-text">
           <div class="d-layer">LAYER 2 · INFERENCE</div>
@@ -297,11 +312,12 @@
           <p>High-throughput inference with KV Cache reuse — the key to ~100 tokens/s on code generation.</p>
           <div class="d-chips"><span class="d-chip">KV Cache</span><span class="d-chip">prefix caching</span></div>
         </div>
-      </div>
+        <span class="d-link">github.com ↗</span>
+      </a>
 
       <div class="d-connector"><div class="line"></div><div class="arrow">▼</div></div>
 
-      <div class="d-node" style="--c:#76b900">
+      <a class="d-node" style="--c:#76b900" href="https://www.nvidia.com/en-us/products/workstations/dgx-spark/" target="_blank" rel="noopener">
         <div class="d-icon">🖥️</div>
         <div class="d-text">
           <div class="d-layer">LAYER 1 · HARDWARE</div>
@@ -309,7 +325,8 @@
           <p>128 GiB unified memory · Blackwell GPU — the whole stack on one desktop box, fully offline.</p>
           <div class="d-chips"><span class="d-chip">128 GiB unified</span><span class="d-chip">Blackwell GPU</span></div>
         </div>
-      </div>
+        <span class="d-link">nvidia.com ↗</span>
+      </a>
 
       <div class="d-side">
         <span class="pill">🔒 everything runs locally</span>
