@@ -1,11 +1,51 @@
-# llm-on-mac
-Inferencing Large Language Models on Mac: Mac mini, Macbook...
+# home-ai
 
-## Why
+**A fully private AI stack at home** — inference, models, agents, and security,
+all running on hardware inside the house. No cloud, no data leaks. The whole
+family builds, learns, and plays on top of it.
+
+🏠 **Explore the stack:** https://figo.github.io/llm-on-mac/
+(the `index.html` entry links to the interactive reference page,
+`home-ai-reference.html`: 5-layer diagram, family journey, and a gamified
+quiz with an LLM-as-judge)
+
+## 2026: Major upgrade
+
+This year the repo grew from "LLM inference on a Mac" into a complete home AI
+stack:
+
+- **home-ai-reference** — an interactive single-file page: the 5-layer stack
+  diagram, privacy principles, the family learning journey, XP/achievement
+  gamification, and a quiz game judged by an LLM
+- **NVIDIA DGX Spark hardware** — 128 GiB unified memory, Blackwell GPU:
+  ~100 tokens/s when writing code, 1M+ lines of code written so far
+- **Security review workflow** — a global pre-commit hook (secrets / sensitive
+  terms / HTML hygiene scans + LLM security review on every diff) plus
+  always-on pi-family agent gates (details below)
+- **Family learning journey** — the kids build agents that behave like
+  themselves → a quiz game where agents participate automatically, iterating
+  system prompts over multiple rounds with an LLM-as-judge → now exploring
+  real-world problems inside the game
+
+### The 5-layer stack
+
+| Layer | Component | Reference |
+|-------|-----------|-----------|
+| 5 · Agent | Agents built on the Pi SDK | https://docs.earendil.com/pi/latest/sdk |
+| 4 · Harness | Pi harness | https://github.com/earendil-works/pi |
+| 3 · Model | Qwen4-35B-A3B (MoE, ~3B active) | https://huggingface.co/Qwen/Qwen4-35B-A3B |
+| 2 · Inference | SGLang with KV Cache | https://github.com/sgl-project/sglang |
+| 1 · Hardware | NVIDIA DGX Spark, 128 GiB unified | https://www.nvidia.com/en-us/products/workstations/dgx-spark/ |
+
+## Origins: LLM inference on a Mac
+
+The original project, kept for history.
+
+### Why
 - Don't you curious about the magic behind the chatGPT? the first step to deep dive into it is inferencing a LLM model from huggingface.
 - Innovation opportunities, there is a lot data we don't want to share outside, but we can let models utilize them if we can inference the model at home (think about more personalized answers).
 
-## How
+### How
 | Framework | Hardware | Models|
 | ------ |  ------ |  ------ |
 | https://github.com/ggerganov/llama.cpp is written in CPP, make it possible to run on Mac. https://github.com/ollama/ollama is written in golang (although I havn't experimented it)| Mac Mini M4 | https://huggingface.co/bartowski/Meta-Llama-3.1-8B-Instruct-GGUF, https://huggingface.co/bartowski/Qwen2.5.1-Coder-7B-Instruct-GGUF or the model supports GGUF https://huggingface.co/models?library=gguf&sort=trending |
@@ -13,11 +53,11 @@ Inferencing Large Language Models on Mac: Mac mini, Macbook...
 ### What is GGUF
 https://huggingface.co/docs/hub/en/gguf#finding-gguf-files
 
-## Result
+### Result
 My results with Llama-3.1 and Qwen are very impressive, the whole family is enjoying talking to our own chatGPT server from any computer at home.
 On the sideline, the new Mac Mini M4 hardware is quiet, capable and affordable. 
 
-## Looking forward
+### Looking forward
 - Will learn the foundamental concept of ggml: https://huggingface.co/blog/introduction-to-ggml
 - Will keep updating the model list here that is possible to run on Mac Mini M4 (only text generation models are possible at this moment, but things might evolve)
 - So far, the framework is not able to leverage Mac Mini's GPU hardware, has to integrate https://github.com/ml-explore/mlx, the integration is coming (https://github.com/ollama/ollama/issues/1730).
