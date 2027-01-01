@@ -16,7 +16,6 @@
     --text: #e6edf3;
     --muted: #8b98a9;
     --border: #263042;
-    --glow: 0 0 24px rgba(118,185,0,.25);
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -66,30 +65,6 @@
   .badge:hover { transform: translateY(-2px); border-color: var(--accent); }
   .badge b { color: var(--accent); }
 
-  /* ---------- Stat counters ---------- */
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
-    max-width: 1000px;
-    margin: 36px auto 0;
-    padding: 0 20px;
-  }
-  .stat {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 22px;
-    text-align: center;
-  }
-  .stat .num {
-    font-size: 2.2rem;
-    font-weight: 700;
-    color: var(--accent);
-    font-variant-numeric: tabular-nums;
-  }
-  .stat .lbl { color: var(--muted); font-size: .9rem; margin-top: 4px; }
-
   /* ---------- Sections ---------- */
   main { max-width: 1000px; margin: 0 auto; padding: 40px 20px 80px; }
   section { margin-bottom: 56px; }
@@ -106,70 +81,90 @@
     padding: 2px 8px;
     letter-spacing: 1px;
   }
-  .section-sub { color: var(--muted); margin-bottom: 20px; }
+  .section-sub { color: var(--muted); margin-bottom: 24px; }
 
-  /* ---------- Layer stack ---------- */
-  .stack { display: flex; flex-direction: column; gap: 12px; }
-  .layer {
+  /* ---------- Architecture diagram ---------- */
+  .diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0;
+  }
+  .d-node {
+    width: 100%;
+    max-width: 620px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
     background: var(--card);
     border: 1px solid var(--border);
-    border-left: 4px solid var(--accent);
-    border-radius: 12px;
-    overflow: hidden;
-    transition: background .15s;
+    border-radius: 16px;
+    padding: 18px 22px;
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+    position: relative;
   }
-  .layer:hover { background: var(--card-hover); }
-  .layer-head {
-    display: flex; align-items: center; gap: 14px;
-    padding: 16px 20px;
-    cursor: pointer;
-    user-select: none;
+  .d-node:hover {
+    transform: translateY(-3px);
+    border-color: var(--c, var(--accent));
+    box-shadow: 0 6px 24px rgba(0,0,0,.35);
   }
-  .layer-num {
-    flex: 0 0 38px; height: 38px;
+  .d-icon {
+    flex: 0 0 62px; height: 62px;
     display: flex; align-items: center; justify-content: center;
-    background: rgba(118,185,0,.12);
-    color: var(--accent);
-    border-radius: 10px;
-    font-weight: 700;
+    font-size: 1.9rem;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--c) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
   }
-  .layer-title { flex: 1; }
-  .layer-title h3 { font-size: 1.05rem; }
-  .layer-title p { color: var(--muted); font-size: .85rem; }
-  .layer .chev { color: var(--muted); transition: transform .25s; }
-  .layer.open .chev { transform: rotate(90deg); }
-  .layer-body {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height .3s ease;
+  .d-text { flex: 1; }
+  .d-text .d-layer {
+    font-size: .7rem; letter-spacing: 1.5px;
+    color: var(--c); font-weight: 700;
   }
-  .layer.open .layer-body { max-height: 400px; }
-  .layer-body-inner {
-    padding: 0 20px 18px 72px;
+  .d-text h3 { font-size: 1.08rem; margin: 1px 0 3px; }
+  .d-text p { color: var(--muted); font-size: .88rem; }
+  .d-chips { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .d-chip {
+    font-size: .72rem;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid var(--border);
     color: var(--text);
-    font-size: .95rem;
   }
-  .layer-body-inner ul { margin: 8px 0 0 18px; color: var(--muted); }
-  .layer-body-inner li { margin-bottom: 4px; }
-  .chip {
-    display: inline-block;
-    background: rgba(88,166,255,.12);
-    color: var(--accent2);
-    border-radius: 6px;
-    padding: 1px 8px;
+  .d-connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 34px;
+    justify-content: center;
+  }
+  .d-connector .line {
+    width: 2px; flex: 1;
+    background: linear-gradient(var(--border), var(--accent));
+    opacity: .7;
+  }
+  .d-connector .arrow {
+    color: var(--accent);
+    font-size: .8rem;
+    line-height: 1;
+    margin-top: -2px;
+  }
+  .d-side {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 26px;
+    color: var(--muted);
+    font-size: .85rem;
+  }
+  .d-side .pill {
+    border: 1px dashed var(--accent);
+    color: var(--accent);
+    border-radius: 999px;
+    padding: 4px 14px;
     font-size: .78rem;
-    margin-right: 6px;
   }
-  .layer:nth-child(1) { border-left-color: #76b900; }
-  .layer:nth-child(2) { border-left-color: #58a6ff; }
-  .layer:nth-child(3) { border-left-color: #c792ea; }
-  .layer:nth-child(4) { border-left-color: #ffb86c; }
-  .layer:nth-child(5) { border-left-color: #ff79c6; }
-  .layer:nth-child(1) .layer-num { color:#76b900; background: rgba(118,185,0,.12); }
-  .layer:nth-child(2) .layer-num { color:#58a6ff; background: rgba(88,166,255,.12); }
-  .layer:nth-child(3) .layer-num { color:#c792ea; background: rgba(199,146,234,.12); }
-  .layer:nth-child(4) .layer-num { color:#ffb86c; background: rgba(255,184,108,.12); }
-  .layer:nth-child(5) .layer-num { color:#ff79c6; background: rgba(255,121,198,.12); }
 
   /* ---------- Links ---------- */
   .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 12px; }
@@ -247,115 +242,78 @@
     <span class="badge">🧱 <b>5-layer</b> full stack</span>
     <span class="badge">👨‍👩‍👧‍👦 Family-built &amp; family-safe</span>
   </div>
-
-  <div class="stats">
-    <div class="stat"><div class="num" data-target="100" data-suffix=" tok/s">0</div><div class="lbl">Code generation speed</div></div>
-    <div class="stat"><div class="num" data-target="1000000" data-suffix="" data-format="m">0</div><div class="lbl">Lines of code written so far</div></div>
-    <div class="stat"><div class="num" data-target="128" data-suffix=" GiB">0</div><div class="lbl">Unified memory on DGX Spark</div></div>
-    <div class="stat"><div class="num" data-target="0" data-suffix=" leaks">0</div><div class="lbl">Personal info leaked — by design</div></div>
-  </div>
 </header>
 
 <main>
 
-  <!-- ================= STACK ================= -->
+  <!-- ================= ARCHITECTURE ================= -->
   <section id="stack">
     <h2><span class="tag">ARCHITECTURE</span> The 5-Layer Stack</h2>
-    <p class="section-sub">Click each layer to expand. Everything runs on hardware inside the home.</p>
+    <p class="section-sub">From the silicon up to the agents — every layer runs inside the home.</p>
 
-    <div class="stack">
-      <div class="layer open">
-        <div class="layer-head" onclick="toggleLayer(this)">
-          <div class="layer-num">5</div>
-          <div class="layer-title">
-            <h3>🤖 Agent Layer — Agents built on the Pi SDK</h3>
-            <p>Autonomous agents the kids build and extend</p>
-          </div>
-          <span class="chev">▶</span>
+    <div class="diagram">
+
+      <div class="d-node" style="--c:#ff79c6">
+        <div class="d-icon">🤖</div>
+        <div class="d-text">
+          <div class="d-layer">LAYER 5 · AGENT</div>
+          <h3>Agents built on the Pi SDK</h3>
+          <p>Autonomous agents the kids build — reading files, running tools, driving tasks end-to-end.</p>
+          <div class="d-chips"><span class="d-chip">Pi SDK</span><span class="d-chip">quiz-game agents</span></div>
         </div>
-        <div class="layer-body"><div class="layer-body-inner">
-          Agents built with the <b>Pi SDK</b> can read files, run tools, and drive tasks end-to-end.
-          <ul>
-            <li>Started by cloning kid personalities as faithfully as possible</li>
-            <li>Then auto-participating in quiz games, scoring themselves via LLM-as-judge</li>
-          </ul>
-        </div></div>
       </div>
 
-      <div class="layer">
-        <div class="layer-head" onclick="toggleLayer(this)">
-          <div class="layer-num">4</div>
-          <div class="layer-title">
-            <h3>🛠️ Harness Layer — Pi Harness</h3>
-            <p>The coding-agent harness that orchestrates tools &amp; sessions</p>
-          </div>
-          <span class="chev">▶</span>
+      <div class="d-connector"><div class="line"></div><div class="arrow">▼</div></div>
+
+      <div class="d-node" style="--c:#ffb86c">
+        <div class="d-icon">🛠️</div>
+        <div class="d-text">
+          <div class="d-layer">LAYER 4 · HARNESS</div>
+          <h3>Pi Harness</h3>
+          <p>The coding-agent harness that orchestrates tools &amp; sessions — powering the ~100 tok/s workflow.</p>
+          <div class="d-chips"><span class="d-chip">read</span><span class="d-chip">edit</span><span class="d-chip">write</span><span class="d-chip">bash</span></div>
         </div>
-        <div class="layer-body"><div class="layer-body-inner">
-          The <b>Pi harness</b> gives the model real agency: file editing, shell execution,
-          session management, and tool orchestration — powering the ~100 tok/s coding workflow.
-          <ul>
-            <li><span class="chip">read</span><span class="chip">edit</span><span class="chip">write</span><span class="chip">bash</span></li>
-          </ul>
-        </div></div>
       </div>
 
-      <div class="layer">
-        <div class="layer-head" onclick="toggleLayer(this)">
-          <div class="layer-num">3</div>
-          <div class="layer-title">
-            <h3>🧠 Model Layer — Qwen4-35B-A3B</h3>
-            <p>Open-weight MoE model, runs comfortably in unified memory</p>
-          </div>
-          <span class="chev">▶</span>
+      <div class="d-connector"><div class="line"></div><div class="arrow">▼</div></div>
+
+      <div class="d-node" style="--c:#c792ea">
+        <div class="d-icon">🧠</div>
+        <div class="d-text">
+          <div class="d-layer">LAYER 3 · MODEL</div>
+          <h3>Qwen4-35B-A3B</h3>
+          <p>Open-weight Mixture-of-Experts model — 35B total, ~3B active per token. Fast and strong at code.</p>
+          <div class="d-chips"><span class="d-chip">MoE 35B-A3B</span><span class="d-chip">open weights</span></div>
         </div>
-        <div class="layer-body"><div class="layer-body-inner">
-          <b>Qwen4-35B-A3B</b> — a 35B-parameter Mixture-of-Experts model with ~3B active
-          parameters per token, making it fast on desktop-class hardware while staying strong
-          at code and reasoning.
-          <ul>
-            <li>35B total / 3B active — efficient inference</li>
-            <li>Open weights, inspectable and private</li>
-          </ul>
-        </div></div>
       </div>
 
-      <div class="layer">
-        <div class="layer-head" onclick="toggleLayer(this)">
-          <div class="layer-num">2</div>
-          <div class="layer-title">
-            <h3>⚙️ LLM Inference Layer — SGLang</h3>
-            <p>High-throughput serving with KV Cache support</p>
-          </div>
-          <span class="chev">▶</span>
+      <div class="d-connector"><div class="line"></div><div class="arrow">▼</div></div>
+
+      <div class="d-node" style="--c:#58a6ff">
+        <div class="d-icon">⚙️</div>
+        <div class="d-text">
+          <div class="d-layer">LAYER 2 · INFERENCE</div>
+          <h3>SGLang serving engine</h3>
+          <p>High-throughput inference with KV Cache reuse — the key to ~100 tokens/s on code generation.</p>
+          <div class="d-chips"><span class="d-chip">KV Cache</span><span class="d-chip">prefix caching</span></div>
         </div>
-        <div class="layer-body"><div class="layer-body-inner">
-          <b>SGLang</b> serves the model with advanced scheduling and
-          <b>KV Cache</b> reuse, which is the key to hitting ~100 tokens/s on code generation.
-          <ul>
-            <li>KV Cache: prefix reuse across turns &amp; agents</li>
-            <li>RadixAttention-style prefix caching for long agent sessions</li>
-          </ul>
-        </div></div>
       </div>
 
-      <div class="layer">
-        <div class="layer-head" onclick="toggleLayer(this)">
-          <div class="layer-num">1</div>
-          <div class="layer-title">
-            <h3>🖥️ Hardware Layer — NVIDIA DGX Spark</h3>
-            <p>128 GiB unified memory · Blackwell GPU</p>
-          </div>
-          <span class="chev">▶</span>
+      <div class="d-connector"><div class="line"></div><div class="arrow">▼</div></div>
+
+      <div class="d-node" style="--c:#76b900">
+        <div class="d-icon">🖥️</div>
+        <div class="d-text">
+          <div class="d-layer">LAYER 1 · HARDWARE</div>
+          <h3>NVIDIA DGX Spark</h3>
+          <p>128 GiB unified memory · Blackwell GPU — the whole stack on one desktop box, fully offline.</p>
+          <div class="d-chips"><span class="d-chip">128 GiB unified</span><span class="d-chip">Blackwell GPU</span></div>
         </div>
-        <div class="layer-body"><div class="layer-body-inner">
-          An <b>NVIDIA DGX Spark</b> desktop AI computer:
-          <ul>
-            <li>128 GiB unified memory — room for the full model + long contexts</li>
-            <li>Blackwell-generation GPU architecture</li>
-            <li>Runs entirely offline → nothing personal ever leaves the house</li>
-          </ul>
-        </div></div>
+      </div>
+
+      <div class="d-side">
+        <span class="pill">🔒 everything runs locally</span>
+        <span>no personal information ever leaves the house</span>
       </div>
     </div>
   </section>
@@ -440,31 +398,5 @@
   Home AI Reference · 5 layers · 100% local &amp; private · Built with the family 🏡
 </footer>
 
-<script>
-  // Accordion
-  function toggleLayer(head) {
-    head.parentElement.classList.toggle('open');
-  }
-
-  // Animated counters
-  const stats = document.querySelectorAll('.stat .num');
-  const fmt = (el, v) => {
-    if (el.dataset.format === 'm') return (v / 1000000).toFixed(0) + 'M';
-    return v.toLocaleString() + (el.dataset.suffix || '');
-  };
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      io.unobserve(e.target);
-      const el = e.target, target = +el.dataset.target, dur = 1400, t0 = performance.now();
-      (function tick(t) {
-        const p = Math.min((t - t0) / dur, 1);
-        el.textContent = fmt(el, Math.round(target * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) requestAnimationFrame(tick);
-      })(t0);
-    });
-  }, { threshold: .4 });
-  stats.forEach(s => io.observe(s));
-</script>
 </body>
 </html>
